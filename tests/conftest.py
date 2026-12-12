@@ -63,6 +63,27 @@ def three_sections():
 
 
 @pytest.fixture
+def docs_db(tmp_path):
+    from sros_agent.kb.chunking import chunk_sections
+    from sros_agent.kb.docs import insert_chunks
+    from sros_agent.kb.embed import FakeEmbedder
+
+    conn = open_db(tmp_path / "docs.sqlite")
+    create_schema(conn)
+    sections = [
+        sec("Configure ti-lfa with max-sr-frr-labels to bound the backup path.", "2.3", 12, "TI-LFA",
+            "unicast-routing", "Unicast Routing Protocols Guide"),
+        sec("IS-IS level 1 and level 2 adjacencies and route leaking.", "2.1", 10, "IS-IS levels",
+            "unicast-routing", "Unicast Routing Protocols Guide"),
+        sec("Each VPRN needs a route distinguisher and route targets for route import.", "4.1", 40,
+            "VPRN route distinguisher", "l3-services", "Layer 3 Services Guide"),
+    ]
+    insert_chunks(conn, chunk_sections(sections), FakeEmbedder())
+    yield conn
+    conn.close()
+
+
+@pytest.fixture
 def mini_db(tmp_path):
     conn = open_db(tmp_path / "mini.sqlite")
     create_schema(conn)

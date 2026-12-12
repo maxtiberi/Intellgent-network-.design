@@ -1,0 +1,24 @@
+# Guide SR OS 25.10.R1 da indicizzare.
+# I nomi file segnati "verified-pattern" seguono lo schema confermato su altre release;
+# gli altri sono candidati: `sros-kb fetch-docs` segnala quelli da correggere.
+release: 25.10.r1
+base_url: https://documentation.nokia.com/sr/25-10/7750-sr/pdf/
+guides:
+  - {id: mdcli-user, title: MD-CLI User Guide, file: MD-CLI_User_Guide_25.10.R1.pdf}  # verified-pattern
+  - {id: mdcli-cmdref, title: MD-CLI Command Reference Guide, file: MD-CLI_Command_Reference_Guide_25.10.R1.pdf}
+  - {id: basic-system, title: Basic System Configuration Guide, file: Basic_System_Configuration_Guide_25.10.R1.pdf}  # verified-pattern
+  - {id: system-mgmt, title: System Management Guide, file: System_Management_Guide_25.10.R1.pdf}  # verified-pattern
+  - {id: interface, title: Interface Configuration Guide, file: Interface_Configuration_Guide_25.10.R1.pdf}
+  - {id: router, title: Router Configuration Guide, file: Router_Configuration_Guide_25.10.R1.pdf}
+  - {id: unicast-routing, title: Unicast Routing Protocols Guide, file: Unicast_Routing_Protocols_Guide_25.10.R1.pdf}
+  - {id: mpls, title: MPLS Guide, file: MPLS_Guide_25.10.R1.pdf}
+  - {id: segment-routing, title: Segment Routing and PCE User Guide, file: Segment_Routing_and_PCE_User_Guide_25.10.R1.pdf}
+  - {id: services-overview, title: Services Overview Guide, file: Services_Overview_Guide_25.10.R1.pdf}
+  - {id: l2-services, title: Layer 2 Services and EVPN Guide, file: Layer_2_Services_and_EVPN_Guide_25.10.R1.pdf}
+  - {id: l3-services, title: Layer 3 Services Guide, file: Layer_3_Services_Guide_25.10.R1.pdf}
+  - {id: multicast, title: Multicast Routing Guide, file: Multicast_Routing_Guide_25.10.R1.pdf}
+  - {id: qos, title: Quality of Service Guide, file: Quality_of_Service_Guide_25.10.R1.pdf}
+  - {id: oam, title: OAM and Diagnostics Guide, file: OAM_and_Diagnostics_Guide_25.10.R1.pdf}
+  - {id: services-config-ref, title: Services Configuration Reference Guide, file: Services_Configuration_Reference_Guide_25.10.R1.pdf}
+  - {id: advanced-config, title: Advanced Configuration Guide - MD-CLI, file: Advanced_Configuration_Guide_MD-CLI_25.10.R1.pdf}
+  - {id: sr-sim, title: SR-SIM Installation Setup and Deployment Guide, file: SR-SIM_Installation_and_Setup_Guide_25.10.R1.pdf}  # verified-pattern

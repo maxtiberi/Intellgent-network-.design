@@ -44,3 +44,21 @@ def test_kinds_keys_and_choice_transparency(nodes):
     assert nodes["configure router isis export-policy"].kind == "leaf-list"
     assert "configure router isis level-1-only" in nodes
     assert nodes["configure"].parent_schema_path == ""
+
+
+def test_multi_key_list_rendered_with_named_secondary_keys(nodes):
+    n = nodes["configure router static-routes route next-hop"]
+    assert n.mdcli_path == (
+        "configure router <router-name> static-routes route <ip-prefix> route-type <route-type> next-hop"
+    )
+
+
+def test_union_members_and_enums(nodes):
+    n = nodes["configure router bgp med-out"]
+    assert n.base_type == "union"
+    assert n.enums == ("igp-cost",)
+    assert n.member_types == ("uint32:0..4294967295", "enumeration")
+
+
+def test_leafref_path_kept(nodes):
+    assert nodes["configure router bgp rr-router"].leafref_path == "../../router-name"

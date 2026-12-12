@@ -35,8 +35,10 @@ def _tokens(text: str) -> list[str]:
 def resolve_mdcli(conn: sqlite3.Connection, text: str) -> Resolution:
     """Trova il nodo dello schema indicato da una riga MD-CLI full-context.
 
-    Dopo una list salta tanti token quante sono le sue chiavi; arrivato a un
-    leaf o leaf-list considera il resto come valori.
+    Dopo una list consuma le chiavi come in MD-CLI: la prima è posizionale (il
+    nome della chiave è facoltativo), le successive si scrivono "<nome> <valore>"
+    (un valore nudo è accettato come ripiego). Arrivato a un leaf o leaf-list
+    considera il resto come valori.
     """
     tokens = _tokens(text)
     current: str | None = None
@@ -50,7 +52,10 @@ def resolve_mdcli(conn: sqlite3.Connection, text: str) -> Resolution:
         current = candidate
         i += 1
         if row["kind"] == "list":
-            i += len(row_to_node(row).keys)
+            for key in row_to_node(row).keys:
+                if i < len(tokens) and tokens[i] == key:
+                    i += 1  # nome della chiave esplicito
+                i += 1  # valore della chiave
         elif row["kind"] in ("leaf", "leaf-list"):
             break
     return Resolution(current, None)
@@ -81,11 +86,11 @@ def list_children(conn: sqlite3.Connection, path: str) -> list[YangNode]:
 def lookup_command(conn: sqlite3.Connection, query: str, k: int = 20) -> list[YangNode]:
     stripped = (query or "").strip()
     if stripped.startswith(("configure", "/configure")):
-        schema_path = _schema_path_for(conn, stripped)
-        if schema_path is None:
-            return []
-        node = row_to_node(_node(conn, schema_path))
-        return ([node] + list_children(conn, schema_path))[:k]
+        res = resolve_path(conn, stripped)
+        if res.schema_path is not None and res.bad_token is None:
+            node = row_to_node(_node(conn, res.schema_path))
+            return ([node] + list_children(conn, res.schema_path))[:k]
+        # percorso non valido: ripiega sulla ricerca per parole chiave
     for mode in ("and", "or"):
         expr = fts_query(stripped, mode)
         if expr is None:

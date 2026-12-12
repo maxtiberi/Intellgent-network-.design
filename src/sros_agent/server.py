@@ -80,12 +80,18 @@ def create_server(db_path: Path, embedder: Embedder | None) -> MCPServer:
         description=(
             f"Cerca comandi MD-CLI {label}: per parole chiave (es. 'ti-lfa labels') oppure per percorso "
             "full-context (es. 'configure router \"Base\" isis 0 loopfree-alternate'), che restituisce il nodo "
-            "e i suoi figli. Ogni risultato ha tipo, valori ammessi, default e descrizione."
+            "e i suoi figli; se il percorso non esiste, 'bad_token' indica la prima parola sbagliata e i "
+            "risultati vengono dalla ricerca per parole chiave. Ogni risultato ha tipo, valori ammessi "
+            "(enums, member_types per le union), default e descrizione."
         )
     )
     def lookup_command(query: str, k: int = 20) -> dict:
         with conn() as c:
-            return {"results": [_node_dict(n) for n in _lookup_command(c, query, k=k)]}
+            out: dict = {"results": [_node_dict(n) for n in _lookup_command(c, query, k=k)]}
+            if query.strip().startswith(("configure", "/configure")):
+                res = resolve_path(c, query)
+                out["resolved"], out["bad_token"] = res.schema_path, res.bad_token
+            return out
 
     @server.tool(
         description=(

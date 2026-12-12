@@ -41,3 +41,9 @@ async def test_search_lookup_and_section(built_kb):
 def test_missing_db_gives_clear_error(tmp_path):
     with pytest.raises(KbError, match="make kb"):
         create_server(tmp_path / "none.sqlite", None)
+
+
+async def test_lookup_command_reports_bad_token(built_kb):
+    out = await call(create_server(built_kb, FakeEmbedder()), "lookup_command",
+                     {"query": 'configure router "Base" isis 0 loopfree-alternat'})
+    assert out["resolved"] == "configure router isis" and out["bad_token"] == "loopfree-alternat"

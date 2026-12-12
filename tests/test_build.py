@@ -41,3 +41,13 @@ def test_skip_docs_needs_no_embedder(kb_root):
 def test_cli_build_skip_docs(kb_root, capsys):
     assert main(["build", "--release", "25.10.r1", "--root", str(kb_root), "--skip-docs"]) == 0
     assert "yang" in capsys.readouterr().out.lower()
+
+
+def test_one_broken_guide_does_not_abort_build(kb_root, capsys):
+    (kb_root / "kb/sources/pdf/25.10.r1/Unicast_Routing_Protocols_Guide_25.10.R1.pdf").write_bytes(b"%PDF-1.7 garbage")
+    rep = build_kb("25.10.r1", kb_root, FakeEmbedder())
+    assert rep.guides_indexed == ["mpls"]
+    assert [g for g, _ in rep.guides_failed] == ["unicast-routing"]
+    assert (kb_root / "kb/sros-25.10.r1.sqlite").exists()
+    err = capsys.readouterr().err
+    assert "mpls" in err and "unicast-routing" in err

@@ -21,6 +21,28 @@ module nokia-conf {
     list router {
       key router-name;
       leaf router-name { type string; description "Router instance name"; }
+      container static-routes {
+        list route {
+          key "ip-prefix route-type";
+          leaf ip-prefix { type string; }
+          leaf route-type { type enumeration { enum unicast; enum multicast; } }
+          list next-hop {
+            key ip-address;
+            leaf ip-address { type string; }
+            leaf admin-state { type admin-state; }
+          }
+        }
+      }
+      container bgp {
+        leaf med-out {
+          type union {
+            type uint32 { range "0..4294967295"; }
+            type enumeration { enum igp-cost; }
+          }
+          description "Multi-exit discriminator to advertise";
+        }
+        leaf rr-router { type leafref { path "../../router-name"; } }
+      }
       list isis {
         key isis-instance;
         leaf isis-instance { type uint32 { range "0..31"; } }

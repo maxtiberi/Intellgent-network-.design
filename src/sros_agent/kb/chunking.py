@@ -37,10 +37,19 @@ def _windows(text: str, max_chars: int, overlap: int) -> list[str]:
     return out
 
 
-def chunk_sections(sections: list[Section], max_chars: int = 6000, overlap: int = 500) -> list[Chunk]:
+OVERLAP = 500
+
+
+def chunk_sections(sections: list[Section], max_chars: int = 6000, overlap: int = OVERLAP) -> list[Chunk]:
     chunks = []
+    used: dict[str, int] = {}
     for s in sections:
         anchor = s.section_number or f"p{s.page_start}"
+        # segnalibri senza numero sulla stessa pagina (o numeri ripetuti): rendi l'ancora unica
+        seen = used.get(anchor, 0)
+        used[anchor] = seen + 1
+        if seen:
+            anchor = f"{anchor}-{seen + 1}"
         for i, piece in enumerate(_windows(s.text, max_chars, overlap)):
             chunks.append(
                 Chunk(

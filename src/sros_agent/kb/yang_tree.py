@@ -33,6 +33,8 @@ class YangNode:
     mandatory: bool
     units: str | None
     description: str
+    member_types: tuple[str, ...] = ()
+    leafref_path: str | None = None
 
 
 def _arg(stmt, keyword: str) -> str | None:
@@ -42,8 +44,11 @@ def _arg(stmt, keyword: str) -> str | None:
 
 def _type_chain(stmt) -> list:
     """Istruzioni `type` dalla più vicina al nodo fino al tipo built-in."""
+    return _chain_from(stmt.search_one("type"))
+
+
+def _chain_from(t) -> list:
     chain = []
-    t = stmt.search_one("type")
     while t is not None:
         chain.append(t)
         typedef = getattr(t, "i_typedef", None)
@@ -64,6 +69,28 @@ def _typedef_attr(stmt, keyword: str) -> str | None:
     return None
 
 
+def _union_members(union_type) -> tuple[list[str], list[str]]:
+    """Membri di una union come 'base[:range]' ed enum di tutti i membri (anche annidati)."""
+    members: list[str] = []
+    enums: list[str] = []
+    for member in union_type.search("type"):
+        chain = _chain_from(member)
+        base = chain[-1].arg
+        if base == "union":
+            sub_members, sub_enums = _union_members(chain[-1])
+            members += sub_members
+            enums += sub_enums
+            continue
+        rng = _first_in_chain(chain, "range") or _first_in_chain(chain, "length")
+        members.append(f"{base}:{rng}" if rng else base)
+        for t in chain:
+            found = [e.arg for e in t.search("enum")]
+            if found:
+                enums += found
+                break
+    return members, enums
+
+
 def _first_in_chain(chain: list, keyword: str) -> str | None:
     for t in chain:
         value = _arg(t, keyword)
@@ -79,7 +106,8 @@ def _make_node(stmt, module_name: str, names: list[str], mdcli: list[str], paren
     keys = tuple(_arg(stmt, "key").split()) if stmt.keyword == "list" and _arg(stmt, "key") else ()
     type_name = base_type = rng = pattern = None
     enums: tuple[str, ...] = ()
-    default = units = None
+    default = units = leafref_path = None
+    members: tuple[str, ...] = ()
     if stmt.keyword in ("leaf", "leaf-list"):
         chain = _type_chain(stmt)
         if chain:
@@ -87,11 +115,17 @@ def _make_node(stmt, module_name: str, names: list[str], mdcli: list[str], paren
             base_type = chain[-1].arg
             rng = _first_in_chain(chain, "range") or _first_in_chain(chain, "length")
             pattern = _first_in_chain(chain, "pattern")
-            for t in chain:
-                found = [e.arg for e in t.search("enum")]
-                if found:
-                    enums = tuple(found)
-                    break
+            if base_type == "union":
+                m, e = _union_members(chain[-1])
+                members, enums = tuple(m), tuple(e)
+            else:
+                for t in chain:
+                    found = [e.arg for e in t.search("enum")]
+                    if found:
+                        enums = tuple(found)
+                        break
+            if base_type == "leafref":
+                leafref_path = _first_in_chain(chain, "path")
         default = _arg(stmt, "default") or _typedef_attr(stmt, "default")
         units = _arg(stmt, "units") or _typedef_attr(stmt, "units")
     return YangNode(
@@ -112,6 +146,8 @@ def _make_node(stmt, module_name: str, names: list[str], mdcli: list[str], paren
         mandatory=_arg(stmt, "mandatory") == "true",
         units=units,
         description=" ".join((_arg(stmt, "description") or "").split()),
+        member_types=members,
+        leafref_path=leafref_path,
     )
 
 
@@ -129,7 +165,11 @@ def _walk(parent, module_name: str, names: list[str], mdcli: list[str], parent_k
         node = _make_node(child, module_name, child_names, child_mdcli, parent_keys)
         yield node
         if node.keys:
-            child_mdcli = child_mdcli + [f"<{k}>" for k in node.keys]
+            # MD-CLI: la prima chiave è posizionale, le successive si scrivono "<nome> <valore>"
+            rendered = [f"<{node.keys[0]}>"]
+            for k in node.keys[1:]:
+                rendered += [k, f"<{k}>"]
+            child_mdcli = child_mdcli + rendered
         yield from _walk(child, module_name, child_names, child_mdcli, node.keys)
 
 

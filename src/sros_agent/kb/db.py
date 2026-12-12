@@ -48,7 +48,7 @@ def create_schema(conn: sqlite3.Connection, embed_dim: int = 768) -> None:
             schema_path TEXT UNIQUE, mdcli_path TEXT, yang_path TEXT, parent_schema_path TEXT,
             name TEXT, kind TEXT, is_key INTEGER, keys TEXT, type_name TEXT, base_type TEXT,
             range TEXT, enums TEXT, pattern TEXT, default_value TEXT, mandatory INTEGER,
-            units TEXT, description TEXT, path_words TEXT);
+            units TEXT, description TEXT, path_words TEXT, member_types TEXT, leafref_path TEXT);
         CREATE INDEX IF NOT EXISTS yang_parent ON yang_nodes(parent_schema_path);
         CREATE VIRTUAL TABLE IF NOT EXISTS yang_fts USING fts5(
             schema_path, path_words, description,
@@ -79,13 +79,14 @@ def insert_yang_nodes(conn: sqlite3.Connection, nodes: Iterable[YangNode]) -> in
         cur = conn.execute(
             """INSERT INTO yang_nodes(schema_path, mdcli_path, yang_path, parent_schema_path, name, kind,
                    is_key, keys, type_name, base_type, range, enums, pattern, default_value, mandatory,
-                   units, description, path_words)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   units, description, path_words, member_types, leafref_path)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
                 n.schema_path, n.mdcli_path, n.yang_path, n.parent_schema_path, n.name, n.kind,
                 int(n.is_key), json.dumps(list(n.keys)), n.type_name, n.base_type, n.range,
                 json.dumps(list(n.enums)), n.pattern, n.default, int(n.mandatory), n.units,
                 n.description, n.schema_path.replace("-", " "),
+                json.dumps(list(n.member_types)), n.leafref_path,
             ),
         )
         conn.execute(
@@ -116,6 +117,8 @@ def row_to_node(row: sqlite3.Row) -> YangNode:
         mandatory=bool(row["mandatory"]),
         units=row["units"],
         description=row["description"],
+        member_types=tuple(json.loads(row["member_types"] or "[]")),
+        leafref_path=row["leafref_path"],
     )
 
 

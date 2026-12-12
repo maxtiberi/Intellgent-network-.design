@@ -16,7 +16,7 @@ from .config import KbError, ReleasePaths, release_paths
 from .db import create_schema, insert_yang_nodes, open_db, set_meta
 from .doc_fetch import fetch_guides, load_manifest
 from .docs import insert_chunks
-from .embed import Embedder, OllamaEmbedder
+from .embed import Embedder, EmbedderUnavailable, OllamaEmbedder
 from .pdf_extract import Section, extract_sections
 from .yang_fetch import fetch_yang
 from .yang_tree import iter_nodes
@@ -30,6 +30,7 @@ class BuildReport:
     yang_nodes: int = 0
     guides_indexed: list[str] = field(default_factory=list)
     guides_missing: list[str] = field(default_factory=list)
+    guides_failed: list[tuple[str, str]] = field(default_factory=list)
     chunks: int = 0
     seconds: float = 0.0
 
@@ -83,10 +84,21 @@ def build_kb(release: str, root: Path, embedder: Embedder | None, skip_docs: boo
         report.yang_nodes = insert_yang_nodes(conn, iter_nodes(module, paths.search_dirs))
         if not skip_docs:
             guides, report.guides_missing = _guides_to_index(paths)
-            for guide_id, title, pdf in guides:
-                chunks = chunk_sections(_sections(paths, pdf, guide_id, title))
-                report.chunks += insert_chunks(conn, chunks, embedder)
+            for n, (guide_id, title, pdf) in enumerate(guides, start=1):
+                t0 = time.monotonic()
+                _log(f"[{n}/{len(guides)}] {guide_id}: estrazione e indicizzazione…")
+                try:
+                    chunks = chunk_sections(_sections(paths, pdf, guide_id, title))
+                    added = insert_chunks(conn, chunks, embedder)  # tutto o niente per guida
+                except EmbedderUnavailable:
+                    raise  # Ollama giù: inutile proseguire, la KB precedente resta intatta
+                except Exception as exc:  # una guida difettosa non deve buttare via le altre
+                    report.guides_failed.append((guide_id, f"{type(exc).__name__}: {exc}"))
+                    _log(f"[{n}/{len(guides)}] {guide_id}: ERRORE {type(exc).__name__}: {exc}")
+                    continue
+                report.chunks += added
                 report.guides_indexed.append(guide_id)
+                _log(f"[{n}/{len(guides)}] {guide_id}: {added} chunk in {time.monotonic() - t0:.0f}s")
         conn.close()
         os.replace(tmp, paths.db_path)
     except BaseException:
@@ -96,11 +108,17 @@ def build_kb(release: str, root: Path, embedder: Embedder | None, skip_docs: boo
     return report
 
 
+def _log(msg: str) -> None:
+    print(msg, file=sys.stderr, flush=True)
+
+
 def _print_build(rep: BuildReport) -> None:
     print(f"Release {rep.release}: {rep.yang_nodes} nodi YANG, {rep.chunks} chunk, {rep.seconds}s")
     print(f"  guide indicizzate ({len(rep.guides_indexed)}): {', '.join(rep.guides_indexed) or '-'}")
     if rep.guides_missing:
         print(f"  guide mancanti ({len(rep.guides_missing)}): {', '.join(rep.guides_missing)}")
+    for gid, why in rep.guides_failed:
+        print(f"  guida NON indicizzata {gid}: {why}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -123,7 +141,10 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"MANCANTE {gid}: {why}")
         elif args.cmd == "build":
             embedder = None if args.skip_docs else OllamaEmbedder(os.environ.get("OLLAMA_URL", "http://localhost:11434"))
-            _print_build(build_kb(args.release, args.root, embedder, skip_docs=args.skip_docs))
+            rep = build_kb(args.release, args.root, embedder, skip_docs=args.skip_docs)
+            _print_build(rep)
+            if rep.guides_failed:
+                return 2
     except KbError as exc:
         print(f"Errore: {exc}", file=sys.stderr)
         return 1

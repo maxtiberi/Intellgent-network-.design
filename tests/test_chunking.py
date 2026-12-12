@@ -17,3 +17,8 @@ def test_long_section_split_with_overlap():
 
 def test_no_number_uses_page_in_id():
     assert chunk_sections([sec(number=None, page=7)])[0].chunk_id == "g:p7:0"
+
+
+def test_unnumbered_sections_on_same_page_get_unique_ids():
+    c = chunk_sections([sec(number=None, page=1, title="Notices"), sec(number=None, page=1, title="Customer support")])
+    assert len({x.chunk_id for x in c}) == 2

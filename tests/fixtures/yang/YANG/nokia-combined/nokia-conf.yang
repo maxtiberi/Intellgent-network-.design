@@ -1,0 +1,51 @@
+module nokia-conf {
+  yang-version 1.1;
+  namespace "urn:test:nokia-conf";
+  prefix conf;
+
+  typedef admin-state {
+    type enumeration {
+      enum enable;
+      enum disable;
+    }
+  }
+
+  container configure {
+    container groups {
+      list group {
+        key name;
+        leaf name { type string; }
+        leaf dummy { type string; }
+      }
+    }
+    list router {
+      key router-name;
+      leaf router-name { type string; description "Router instance name"; }
+      list isis {
+        key isis-instance;
+        leaf isis-instance { type uint32 { range "0..31"; } }
+        leaf admin-state {
+          type admin-state;
+          default disable;
+          description "Administrative state of IS-IS";
+        }
+        container loopfree-alternate {
+          presence "Enable LFA";
+          container ti-lfa {
+            leaf max-sr-frr-labels {
+              type uint32 { range "0..3"; }
+              default 2;
+              description "Maximum number of labels the TI-LFA backup path can use";
+            }
+          }
+        }
+        choice level-choice {
+          case l1 {
+            leaf level-1-only { type boolean; }
+          }
+        }
+        leaf-list export-policy { type string; max-elements 5; }
+      }
+    }
+  }
+}

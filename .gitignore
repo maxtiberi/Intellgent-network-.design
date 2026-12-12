@@ -1,1 +1,8 @@
 .superpowers/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Documentazione Nokia riservata e database: mai nel repository
+kb/sources/
+kb/*.sqlite*

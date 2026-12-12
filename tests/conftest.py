@@ -9,6 +9,44 @@ FIXTURES = Path(__file__).parent / "fixtures"
 YANG_FIXTURE = FIXTURES / "yang"
 
 
+HEADER = "SPACER TEXT"
+FOOTER = "© 2025 Nokia. Use subject to Terms available at: www.nokia.com/terms."
+SAMPLE_PAGES = [
+    ["1 Getting started", "Intro text alpha.", "1.1 About this guide", "This guide describes MD-CLI."],
+    ["2 IS-IS", "IS-IS overview beta."],
+    ["2.3 TI-LFA", "Use max-sr-frr-labels to limit the backup path."],
+]
+SAMPLE_TOC = [[1, "1 Getting started", 1], [2, "1.1 About this guide", 1], [1, "2 IS-IS", 2], [2, "2.3 TI-LFA", 3]]
+
+
+def make_pdf(path: Path, pages: list[list[str]], toc: list | None) -> Path:
+    import pymupdf
+
+    doc = pymupdf.open()
+    for lines in pages:
+        page = doc.new_page()
+        page.insert_text((72, 40), HEADER, fontsize=9)
+        y = 100
+        for line in lines:
+            page.insert_text((72, y), line, fontsize=11)
+            y += 24
+        page.insert_text((72, 800), FOOTER, fontsize=8)
+    if toc:
+        doc.set_toc(toc)
+    doc.save(path)
+    return path
+
+
+@pytest.fixture
+def sample_pdf(tmp_path):
+    return make_pdf(tmp_path / "sample.pdf", SAMPLE_PAGES, SAMPLE_TOC)
+
+
+@pytest.fixture
+def sample_pdf_no_toc(tmp_path):
+    return make_pdf(tmp_path / "sample-notoc.pdf", SAMPLE_PAGES, None)
+
+
 @pytest.fixture
 def mini_db(tmp_path):
     conn = open_db(tmp_path / "mini.sqlite")

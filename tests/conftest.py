@@ -113,6 +113,14 @@ def built_kb(kb_root):
     return kb_root / "kb/sros-25.10.r1.sqlite"
 
 
+async def call(server, name: str, args: dict):
+    import json
+
+    result = await server.call_tool(name, args)
+    assert not result.is_error, result.content
+    return json.loads(result.content[0].text)
+
+
 @pytest.fixture
 def mini_db(tmp_path):
     conn = open_db(tmp_path / "mini.sqlite")

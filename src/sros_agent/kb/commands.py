@@ -56,11 +56,16 @@ def resolve_mdcli(conn: sqlite3.Connection, text: str) -> Resolution:
     return Resolution(current, None)
 
 
-def _schema_path_for(conn: sqlite3.Connection, path: str) -> str | None:
+def resolve_path(conn: sqlite3.Connection, path: str) -> Resolution:
+    """Accetta uno schema_path esatto ("configure router isis") o una riga MD-CLI full-context."""
     normalized = " ".join(_tokens(path))
     if _node(conn, normalized) is not None:
-        return normalized
-    return resolve_mdcli(conn, path).schema_path
+        return Resolution(normalized, None)
+    return resolve_mdcli(conn, path)
+
+
+def _schema_path_for(conn: sqlite3.Connection, path: str) -> str | None:
+    return resolve_path(conn, path).schema_path
 
 
 def list_children(conn: sqlite3.Connection, path: str) -> list[YangNode]:

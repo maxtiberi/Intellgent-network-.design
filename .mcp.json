@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "sros-agent": {
+      "command": "uv",
+      "args": ["run", "sros-agent"],
+      "env": {"SROS_KB_DB": "kb/sros-25.10.r1.sqlite"}
+    }
+  }
+}

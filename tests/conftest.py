@@ -84,6 +84,36 @@ def docs_db(tmp_path):
 
 
 @pytest.fixture
+def kb_root(tmp_path):
+    import shutil
+
+    root = tmp_path / "root"
+    yang_target = root / "kb/sources/yang/25.10.r1/YANG/nokia-combined"
+    yang_target.mkdir(parents=True)
+    shutil.copy(YANG_FIXTURE / "YANG/nokia-combined/nokia-conf.yang", yang_target / "nokia-conf.yang")
+    pdf_dir = root / "kb/sources/pdf/25.10.r1"
+    pdf_dir.mkdir(parents=True)
+    make_pdf(pdf_dir / "MPLS_Guide_25.10.R1.pdf", SAMPLE_PAGES, SAMPLE_TOC)
+    manifest = root / "kb/manifests/25.10.r1.yaml"
+    manifest.parent.mkdir(parents=True)
+    manifest.write_text(
+        "release: 25.10.r1\nbase_url: https://docs.example/\nguides:\n"
+        "  - {id: mpls, title: MPLS Guide, file: MPLS_Guide_25.10.R1.pdf}\n"
+        "  - {id: unicast-routing, title: Unicast Routing Protocols Guide, file: Unicast_Routing_Protocols_Guide_25.10.R1.pdf}\n"
+    )
+    return root
+
+
+@pytest.fixture
+def built_kb(kb_root):
+    from sros_agent.kb.build import build_kb
+    from sros_agent.kb.embed import FakeEmbedder
+
+    build_kb("25.10.r1", kb_root, FakeEmbedder())
+    return kb_root / "kb/sros-25.10.r1.sqlite"
+
+
+@pytest.fixture
 def mini_db(tmp_path):
     conn = open_db(tmp_path / "mini.sqlite")
     create_schema(conn)

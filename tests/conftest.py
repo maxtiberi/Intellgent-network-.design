@@ -47,6 +47,21 @@ def sample_pdf_no_toc(tmp_path):
     return make_pdf(tmp_path / "sample-notoc.pdf", SAMPLE_PAGES, None)
 
 
+def sec(text="Some text.", number="2.3", page=1, title="TI-LFA", guide_id="g", guide_title="Guide"):
+    from sros_agent.kb.pdf_extract import Section
+
+    return Section(guide_id, guide_title, number, title, page, page, text)
+
+
+@pytest.fixture
+def three_sections():
+    return [
+        sec("IS-IS levels and adjacency formation.", "2.1", 10, "IS-IS levels"),
+        sec("Configure ti-lfa with max-sr-frr-labels to bound the backup path.", "2.3", 12, "TI-LFA"),
+        sec("Route distinguisher and route target for VPRN services.", "4.1", 40, "VPRN basics"),
+    ]
+
+
 @pytest.fixture
 def mini_db(tmp_path):
     conn = open_db(tmp_path / "mini.sqlite")

@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <!-- Ombra leggera per i nodi -->
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#000" flood-opacity="0.08"/>
+    </filter>
+    <!-- Freccia per i link -->
+    <marker id="dot" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4">
+      <circle cx="3" cy="3" r="2.5" fill="#bbb"/>
+    </marker>
+  </defs>
+
+  <!-- Sfondo -->
+  <rect width="960" height="520" rx="12" fill="#fafafa"/>
+
+  <!-- ===== LINK (disegnati per primi, sotto i nodi) ===== -->
+  <g stroke="#c8c8c8" stroke-width="1.8" fill="none">
+    <!-- Link accesso PE1 -->
+    <line x1="175" y1="230" x2="320" y2="150" stroke-dasharray="6 4" stroke="#a0bfdf"/>
+    <line x1="175" y1="290" x2="320" y2="370" stroke-dasharray="6 4" stroke="#a0bfdf"/>
+
+    <!-- Link accesso PE2 -->
+    <line x1="640" y1="150" x2="785" y2="230" stroke-dasharray="6 4" stroke="#a0bfdf"/>
+    <line x1="640" y1="370" x2="785" y2="290" stroke-dasharray="6 4" stroke="#a0bfdf"/>
+
+    <!-- Core: lati del quadrato -->
+    <line x1="370" y1="155" x2="370" y2="345" /><!-- P1-P2 verticale sx -->
+    <line x1="590" y1="155" x2="590" y2="345" /><!-- P3-P4 verticale dx -->
+    <line x1="420" y1="120" x2="540" y2="120" /><!-- P1-P3 orizzontale top -->
+    <line x1="420" y1="380" x2="540" y2="380" /><!-- P2-P4 orizzontale bot -->
+
+    <!-- Core: diagonali -->
+    <line x1="415" y1="150" x2="545" y2="350" stroke-dasharray="4 3" stroke="#d5d5d5"/><!-- P1-P4 -->
+    <line x1="415" y1="350" x2="545" y2="150" stroke-dasharray="4 3" stroke="#d5d5d5"/><!-- P2-P3 -->
+  </g>
+
+  <!-- ===== LABEL SUI LINK ===== -->
+  <g font-size="9.5" fill="#999" text-anchor="middle">
+    <!-- PE1-P1 -->
+    <text x="230" y="180">.0/31</text>
+    <!-- PE1-P2 -->
+    <text x="230" y="345">.2/31</text>
+    <!-- PE2-P3 -->
+    <text x="728" y="180">.4/31</text>
+    <!-- PE2-P4 -->
+    <text x="728" y="345">.6/31</text>
+    <!-- P1-P2 -->
+    <text x="352" y="255">.8/31</text>
+    <!-- P1-P3 -->
+    <text x="480" y="110">.10/31</text>
+    <!-- P2-P4 -->
+    <text x="480" y="400">.16/31</text>
+    <!-- P3-P4 -->
+    <text x="610" y="255">.18/31</text>
+    <!-- P1-P4 diag -->
+    <text x="502" y="268" fill="#bbb">.12/31</text>
+    <!-- P2-P3 diag -->
+    <text x="458" y="237" fill="#bbb">.14/31</text>
+  </g>
+
+  <!-- ===== AREA CORE (rettangolo sfondo) ===== -->
+  <rect x="300" y="70" width="360" height="370" rx="16" fill="none" stroke="#e0e0e0" stroke-width="1" stroke-dasharray="6 3"/>
+  <text x="480" y="460" font-size="11" fill="#bbb" text-anchor="middle" font-weight="500" letter-spacing="2">CORE FULL-MESH</text>
+
+  <!-- ===== NODI ===== -->
+
+  <!-- PE1 -->
+  <g filter="url(#shadow)">
+    <rect x="80" y="215" width="150" height="90" rx="10" fill="#3b82f6"/>
+    <text x="155" y="244" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">PE1</text>
+    <text x="155" y="264" text-anchor="middle" fill="#dbeafe" font-size="11">10.0.0.1/32</text>
+    <text x="155" y="282" text-anchor="middle" fill="#93c5fd" font-size="10">SID index 1</text>
+  </g>
+
+  <!-- PE2 -->
+  <g filter="url(#shadow)">
+    <rect x="730" y="215" width="150" height="90" rx="10" fill="#3b82f6"/>
+    <text x="805" y="244" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">PE2</text>
+    <text x="805" y="264" text-anchor="middle" fill="#dbeafe" font-size="11">10.0.0.2/32</text>
+    <text x="805" y="282" text-anchor="middle" fill="#93c5fd" font-size="10">SID index 2</text>
+  </g>
+
+  <!-- P1 (RR) -->
+  <g filter="url(#shadow)">
+    <rect x="325" y="85" width="140" height="80" rx="10" fill="#1e293b"/>
+    <text x="395" y="112" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">P1</text>
+    <text x="395" y="130" text-anchor="middle" fill="#94a3b8" font-size="10.5">10.0.0.11/32 · idx 11</text>
+    <text x="395" y="150" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="600">ROUTE REFLECTOR</text>
+  </g>
+
+  <!-- P2 (RR) -->
+  <g filter="url(#shadow)">
+    <rect x="325" y="340" width="140" height="80" rx="10" fill="#1e293b"/>
+    <text x="395" y="367" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">P2</text>
+    <text x="395" y="385" text-anchor="middle" fill="#94a3b8" font-size="10.5">10.0.0.12/32 · idx 12</text>
+    <text x="395" y="405" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="600">ROUTE REFLECTOR</text>
+  </g>
+
+  <!-- P3 -->
+  <g filter="url(#shadow)">
+    <rect x="495" y="85" width="140" height="80" rx="10" fill="#475569"/>
+    <text x="565" y="112" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">P3</text>
+    <text x="565" y="130" text-anchor="middle" fill="#cbd5e1" font-size="10.5">10.0.0.13/32 · idx 13</text>
+    <text x="565" y="150" text-anchor="middle" fill="#94a3b8" font-size="10">TRANSIT</text>
+  </g>
+
+  <!-- P4 -->
+  <g filter="url(#shadow)">
+    <rect x="495" y="340" width="140" height="80" rx="10" fill="#475569"/>
+    <text x="565" y="367" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">P4</text>
+    <text x="565" y="385" text-anchor="middle" fill="#cbd5e1" font-size="10.5">10.0.0.14/32 · idx 14</text>
+    <text x="565" y="405" text-anchor="middle" fill="#94a3b8" font-size="10">TRANSIT</text>
+  </g>
+
+  <!-- ===== LEGENDA ===== -->
+  <g transform="translate(80, 470)" font-size="10" fill="#888">
+    <rect x="0" y="0" width="10" height="10" rx="2" fill="#3b82f6"/>
+    <text x="16" y="9">PE</text>
+    <rect x="55" y="0" width="10" height="10" rx="2" fill="#1e293b"/>
+    <text x="71" y="9">P / RR</text>
+    <rect x="130" y="0" width="10" height="10" rx="2" fill="#475569"/>
+    <text x="146" y="9">P / Transit</text>
+    <line x1="225" y1="5" x2="250" y2="5" stroke="#c8c8c8" stroke-width="1.8"/>
+    <text x="256" y="9">Core link</text>
+    <line x1="315" y1="5" x2="340" y2="5" stroke="#a0bfdf" stroke-width="1.8" stroke-dasharray="6 4"/>
+    <text x="346" y="9">Access link</text>
+    <line x1="420" y1="5" x2="445" y2="5" stroke="#d5d5d5" stroke-width="1.8" stroke-dasharray="4 3"/>
+    <text x="451" y="9">Diagonal</text>
+
+    <text x="560" y="9" fill="#bbb" font-size="9">Subnet prefix: 10.1.1</text>
+  </g>
+
+  <!-- Titolo -->
+  <text x="480" y="30" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" letter-spacing="0.5">EVPN L2 over SR-ISIS — Topologia fisica</text>
+  <text x="480" y="47" text-anchor="middle" font-size="10.5" fill="#94a3b8">Nokia SR OS 25.10 · IS-IS L2 · SRGB 32000-64000 · iBGP AS 65000</text>
+</svg>
